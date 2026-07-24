@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciencia de datos, ML y redes neuronales — Guía · Don Claude</title>
+<meta name="description" content="Introducción divulgativa a la ciencia de datos, el aprendizaje supervisado y no supervisado, y las redes neuronales — pensada para quien llega a Don Claude sin formación técnica previa.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Don Claude">
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --border:#2a2f3d;
+    --text:#e8e9ee; --muted:#9098ac; --accent:#7c5cff; --accent2:#5ce1e6;
+    --good:#3ddc97; --bad:#ff6b6b; --warn:#ffb454;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:radial-gradient(circle at 20% -10%, #241b3d 0%, var(--bg) 45%) fixed;
+    color:var(--text); min-height:100vh; padding-bottom:60px; line-height:1.6;
+  }
+  header{
+    padding:34px 24px 22px; text-align:center; border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(124,92,255,.10), transparent);
+  }
+  header h1{margin:0; font-size:26px; letter-spacing:.3px;}
+  header h1 span{color:var(--accent);}
+  header p{margin:8px 0 0; color:var(--muted); font-size:15px; font-style:italic;}
+  .backlink{display:inline-block; margin-top:16px; font-size:13px; color:var(--accent2); text-decoration:none; border:1px solid var(--border); padding:6px 14px; border-radius:20px; background:var(--panel);}
+  .backlink:hover{border-color:var(--accent2);}
+  .badge-row{display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap;}
+  .badge{
+    font-size:11px; padding:4px 10px; border-radius:20px; border:1px solid var(--border);
+    color:var(--muted); background:var(--panel);
+  }
+  main{max-width:820px; margin:0 auto; padding:26px 20px;}
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:26px; margin-bottom:22px; box-shadow:0 4px 24px rgba(0,0,0,.25);
+  }
+  .card h2{margin:0 0 14px; font-size:19px; display:flex; align-items:center; gap:8px; color:var(--text);}
+  .card h3{font-size:15px; color:var(--accent2); margin:20px 0 8px;}
+  .card p{color:var(--text); font-size:14px; margin:0 0 12px;}
+  .card p.sub{color:var(--muted); font-size:13px;}
+  .card ul, .card ol{color:var(--text); font-size:14px; padding-left:22px; margin:0 0 12px;}
+  .card li{margin-bottom:6px;}
+  code{background:var(--panel2); border:1px solid var(--border); color:var(--accent2); padding:1px 6px; border-radius:5px; font-size:12.5px;}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px;}
+  @media (max-width:640px){ .two-col{grid-template-columns:1fr;} }
+  .concept-box{
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:16px;
+  }
+  .concept-box.supervised{border-left:3px solid var(--good);}
+  .concept-box.unsupervised{border-left:3px solid var(--accent2);}
+  .concept-box h4{margin:0 0 8px; font-size:14px; color:var(--text);}
+  .concept-box p{font-size:13px; margin:0 0 8px;}
+  .concept-box .tag{display:inline-block; font-size:11px; padding:3px 9px; border-radius:14px; margin-bottom:8px;}
+  .concept-box.supervised .tag{background:rgba(61,220,151,.12); color:var(--good); border:1px solid var(--good);}
+  .concept-box.unsupervised .tag{background:rgba(92,225,230,.12); color:var(--accent2); border:1px solid var(--accent2);}
+  .step-list{counter-reset:step; list-style:none; padding:0; margin:12px 0;}
+  .step-list li{
+    counter-increment:step; position:relative; padding:10px 14px 10px 40px; margin-bottom:8px;
+    background:var(--panel2); border:1px solid var(--border); border-radius:10px; font-size:13.5px;
+  }
+  .step-list li::before{
+    content:counter(step); position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff;
+    font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .table-wrap{overflow-x:auto; margin-top:8px;}
+  table.map-table{border-collapse:collapse; width:100%; font-size:13px;}
+  table.map-table th, table.map-table td{
+    border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top;
+  }
+  table.map-table th{background:var(--panel2); color:var(--accent2); font-size:12px;}
+  table.map-table td.tipo-sup{color:var(--good); font-weight:600; white-space:nowrap; font-size:12px;}
+  table.map-table td.tipo-nosup{color:var(--accent2); font-weight:600; white-space:nowrap; font-size:12px;}
+  table.map-table td.tipo-diag{color:var(--warn); font-weight:600; white-space:nowrap; font-size:12px;}
+  .metric-pill{
+    display:inline-block; background:var(--panel2); border:1px solid var(--accent);
+    color:var(--accent2); padding:5px 12px; border-radius:20px; font-size:12px; font-weight:600; margin:4px 6px 4px 0;
+  }
+  footer{text-align:center; color:var(--muted); font-size:12px; margin-top:30px;}
+  footer a{color:gray;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>Don Claude</span> — Ciencia de datos, ML y redes neuronales</h1>
+  <p>Una introducción para quien llega atraído por el tema, sin formación técnica previa</p>
+  <a class="backlink" href="index.html">← Volver a la herramienta</a>
+  <div class="badge-row">
+    <span class="badge">divulgativo</span><span class="badge">supervisado vs no supervisado</span>
+    <span class="badge">redes neuronales</span><span class="badge">sin fórmulas innecesarias</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>1. ¿Qué es la ciencia de datos?</h2>
+    <p>La ciencia de datos es, en esencia, el oficio de convertir datos en bruto —una tabla de ventas, un historial de precios, un conjunto de fotos— en algo útil: una explicación, una predicción o una decisión. El proceso típico tiene tres fases, y las tres están representadas en Don Claude:</p>
+    <ol class="step-list">
+      <li><strong>Limpieza y preparación</strong> — los datos reales casi nunca vienen listos: hay huecos, columnas de texto que un modelo no entiende directamente, escalas distintas entre variables.</li>
+      <li><strong>Modelado</strong> — aplicar un algoritmo que encuentra patrones en esos datos.</li>
+      <li><strong>Evaluación</strong> — comprobar si lo que el modelo "aprendió" realmente generaliza a datos que no ha visto, y no es solo memorización.</li>
+    </ol>
+    <p class="sub">El <strong>machine learning</strong> (aprendizaje automático) es la parte de la ciencia de datos que se ocupa de los pasos 2 y 3: en vez de programar reglas a mano ("si la temperatura supera 30°, entonces…"), se le muestran ejemplos al algoritmo y este ajusta sus propios parámetros para acercarse al resultado correcto.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Aprendizaje supervisado vs. no supervisado</h2>
+    <p>Esta es la distinción más importante en machine learning, y la que determina qué técnica te conviene usar sobre tus datos.</p>
+
+    <div class="two-col">
+      <div class="concept-box supervised">
+        <span class="tag">SUPERVISADO</span>
+        <h4>Hay una respuesta correcta de antemano</h4>
+        <p>Existe una <strong>variable objetivo</strong> (lo que quieres predecir) y ejemplos donde ya se sabe la respuesta correcta. El modelo compara su predicción con la respuesta real y se corrige — como un estudiante con las respuestas del examen anterior.</p>
+        <p><strong>Clasificación</strong>: la respuesta es una categoría (¿spam o no?).<br><strong>Regresión</strong>: la respuesta es un número (¿cuánto costará?).</p>
+      </div>
+      <div class="concept-box unsupervised">
+        <span class="tag">NO SUPERVISADO</span>
+        <h4>No hay respuestas, solo estructura por descubrir</h4>
+        <p>No existe variable objetivo. El algoritmo busca agrupaciones o patrones <strong>por su cuenta</strong>, mirando solo cómo se parecen o difieren los datos entre sí — como ordenar una caja de fotos por similitud sin que nadie te diga según qué criterio.</p>
+      </div>
+    </div>
+
+    <h3>¿Cómo sé cuál usar?</h3>
+    <p>La pregunta clave es: <em>¿tengo una columna con la respuesta correcta para casos pasados, y quiero predecirla para casos nuevos?</em> Si sí, es supervisado. Si lo que quieres es entender la forma de tus datos, agrupar casos parecidos o detectar anomalías sin una "respuesta correcta" predefinida, es no supervisado.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Un vistazo a las redes neuronales</h2>
+    <p>Las redes neuronales no son una tercera categoría aparte: son una familia de algoritmos particularmente flexible que puede usarse tanto de forma supervisada como no supervisada, inspirada —de forma muy libre— en cómo se conectan las neuronas biológicas.</p>
+
+    <h3>La unidad básica</h3>
+    <p>Una neurona artificial hace algo simple: toma varios números de entrada, los combina con una <strong>suma ponderada</strong> (cada entrada multiplicada por un "peso" que indica su importancia), y pasa el resultado por una <strong>función de activación</strong> que decide cuánto "se activa". Una red es, literalmente, muchas de estas unidades conectadas en capas:</p>
+    <ul>
+      <li><strong>Capa de entrada</strong>: recibe tus variables, una neurona por columna.</li>
+      <li><strong>Capas ocultas</strong>: combinan y recombinan esa información. Más capas y neuronas dan más capacidad para representar relaciones complejas — a cambio de necesitar más datos y más cuidado para no sobreajustar.</li>
+      <li><strong>Capa de salida</strong>: entrega la predicción.</li>
+    </ul>
+
+    <h3>Cómo aprende: descenso de gradiente y backpropagation</h3>
+    <p>Al principio los pesos son aleatorios, así que las predicciones son básicamente ruido. Aprender consiste en repetir un ciclo:</p>
+    <ol class="step-list">
+      <li><strong>Forward pass</strong>: los datos atraviesan la red capa por capa hasta producir una predicción.</li>
+      <li><strong>Cálculo del error</strong>: se compara la predicción con el valor real.</li>
+      <li><strong>Backpropagation</strong>: el error se reparte hacia atrás, capa por capa, calculando cuánto contribuyó cada peso individual a ese error.</li>
+      <li><strong>Descenso de gradiente</strong>: cada peso se ajusta un poco en la dirección que reduciría el error, con un tamaño de paso llamado <em>tasa de aprendizaje</em>. Demasiado grande y el entrenamiento diverge; demasiado pequeño y tarda una eternidad.</li>
+    </ol>
+    <p class="sub">Esto se repite miles de veces (cada repetición completa sobre los datos es una <strong>época</strong>) hasta que el error deja de bajar de forma significativa.</p>
+    <p>El módulo <strong>"Red profunda (desde cero)"</strong> de Don Claude implementa exactamente este ciclo con numpy puro, sin ninguna librería de deep learning de por medio — la forma más directa de ver el algoritmo trabajando, capa por capa. Incluye además <span class="metric-pill">momentum</span><span class="metric-pill">Adam</span> como variantes más sofisticadas del último paso.</p>
+
+    <h3>Sobreajuste, el enemigo común</h3>
+    <p>Un modelo puede "memorizar" los datos de entrenamiento en vez de aprender el patrón general — funciona perfecto en lo que ya vio y mal en lo nuevo. Por eso siempre se separa un conjunto de <strong>test</strong> que el modelo no toca durante el entrenamiento, y a veces también uno de <strong>validación</strong> para elegir la configuración sin hacer trampa mirando el test de antemano. La <strong>regularización L2</strong> (<code>alpha</code>) penaliza los pesos muy grandes, que son los que suelen hacer que un modelo extrapole mal.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Mapa rápido: módulo de Don Claude → concepto</h2>
+    <div class="table-wrap">
+      <table class="map-table">
+        <thead><tr><th>Módulo</th><th>Tipo</th><th>Idea central</th></tr></thead>
+        <tbody>
+          <tr><td>Árbol de decisión</td><td class="tipo-sup">Supervisado</td><td>Reglas "si-entonces" aprendidas automáticamente, fáciles de leer.</td></tr>
+          <tr><td>K-Means</td><td class="tipo-nosup">No supervisado</td><td>Agrupa filas parecidas en <em>k</em> grupos según distancia numérica.</td></tr>
+          <tr><td>Red neuronal supervisada (MLP)</td><td class="tipo-sup">Supervisado</td><td>Red neuronal clásica para clasificar o predecir un número.</td></tr>
+          <tr><td>Red neuronal no supervisada (autoencoder)</td><td class="tipo-nosup">No supervisado</td><td>Comprime los datos a 2D para revelar su estructura sin etiquetas.</td></tr>
+          <tr><td>Extracción de patrones</td><td class="tipo-nosup">No supervisado</td><td>Correlaciones/covarianzas: qué variables se mueven juntas.</td></tr>
+          <tr><td>Ecuación / regresión</td><td class="tipo-sup">Supervisado</td><td>Regresión lineal o logística con la fórmula explícita como resultado.</td></tr>
+          <tr><td>Red profunda (desde cero)</td><td class="tipo-sup">Supervisado</td><td>El mismo algoritmo de una red neuronal, implementado a mano para verlo por dentro.</td></tr>
+          <tr><td>Outliers (Isolation Forest)</td><td class="tipo-nosup">No supervisado</td><td>Qué filas se comportan de forma anómala respecto al resto.</td></tr>
+          <tr><td>SVM</td><td class="tipo-sup">Supervisado</td><td>Busca el límite óptimo entre clases (o el mejor ajuste, en regresión).</td></tr>
+          <tr><td>Autocorrelación / ADF</td><td class="tipo-diag">Diagnóstico previo</td><td>Si una serie temporal tiene estructura predecible antes de modelarla.</td></tr>
+          <tr><td>CNN de imágenes</td><td class="tipo-sup">Supervisado</td><td>Clasifica imágenes completas por categoría.</td></tr>
+          <tr><td>Escaneo profundo en mosaico (retales.html)</td><td class="tipo-sup">Supervisado</td><td>Igual que la CNN, pero troceando cada imagen para no perder detalles pequeños.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. Para seguir profundizando</h2>
+    <p>Esta guía se queda deliberadamente en la superficie. Si quieres ir más allá, busca estos términos con el nombre exacto que usa el framework: <code>one-hot encoding</code>, <code>train/test split</code>, <code>validation set</code>, <code>silhouette score</code>, <code>softmax</code>, <code>ReLU</code>, <code>weight decay</code>, <code>Adam optimizer</code>. Todos aparecen literalmente en el código y en las descripciones de cada módulo dentro de la propia interfaz.</p>
+    <a class="backlink" href="index.html">← Volver a la herramienta y probarlo</a>
+  </div>
+
+</main>
+
+<footer>Don Claude · Todo el cálculo ocurre en su navegador — sus datos nunca salen de este equipo.<br><a href="https://ciencia-datos.infodocencia.net" target="_blank">ciencia-datos.infodocencia.net</a></footer>
+
+</body>
+</html>
